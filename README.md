@@ -9,6 +9,13 @@ It is a small Smart Internship Management System built with Django 5.2. What it 
 - Three groups: Student, Lecturer and Admin. `/lecturer/` gives 403 Forbidden to anyone who is not a Lecturer or a superuser.
 - `SECRET_KEY` and `DEBUG` are read from `.env` using python-dotenv. `.env`, `venv/` and `db.sqlite3` are in `.gitignore`.
 
+Team challenges (A to D):
+
+- A: `/profile/` shows username, email, student ID, faculty and role. Guests are sent to the login page.
+- B: `/register/` uses a `UserCreationForm` subclass with student ID and faculty. New users join the Student group and are logged in.
+- C: `/dashboard/` changes by role. Students see My Requests, lecturers see a Review Queue, admins see User Controls.
+- D: `InternshipRequest` model (student, company_name, position, status). Students send requests, lecturers approve or reject them, and admins manage every record in Django admin.
+
 ## How to run
 
 ```bash
@@ -37,6 +44,10 @@ for name in ("Student", "Lecturer", "Admin"):
 | `/logout/` | logs the user out and goes back to login |
 | `/dashboard/` | any logged-in user |
 | `/lecturer/` | Lecturer group or superuser (others get 403) |
+| `/profile/` | any logged-in user |
+| `/register/` | guests (new student account) |
+| `/requests/new/` | Student group |
+| `/requests/<id>/review/` | Lecturer or Admin, POST only |
 | `/admin/` | staff and superuser |
 
 ## Tests
