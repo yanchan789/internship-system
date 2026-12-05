@@ -2,8 +2,8 @@
 {% block title %}Log in · Smart Internship Management System{% endblock %}
 {% block content %}
 <div class="auth card">
-  <h1>Sign in</h1>
-  <p class="sub">Use your university account to access the internship portal.</p>
+  <h1>Log in</h1>
+  <p class="sub">Students, lecturers and staff use the same login.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     <p><label for="id_username">Username</label>{{ form.username }}</p>

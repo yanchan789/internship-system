@@ -2,10 +2,10 @@
 {% block title %}Lecturer Dashboard · Smart Internship Management System{% endblock %}
 {% block content %}
 <h1>Lecturer Dashboard</h1>
-<p class="sub">Reviewer area for the <b>Lecturer</b> group (superusers are also allowed). Other roles receive <b>403 Forbidden</b>.</p>
+<p class="sub">Only the Lecturer group (and superusers) can open this page.</p>
 <div class="grid">
-  <div class="tile"><b>Review Queue</b><span>Evaluate pending student internship requests.</span></div>
-  <div class="tile"><b>Approve / Reject</b><span>Record a decision for each departmental request.</span></div>
+  <div class="tile"><b>Review Queue</b><span>Student requests waiting for a decision.</span></div>
+  <div class="tile"><b>Approve / Reject</b><span>Give a decision on each request.</span></div>
   <div class="tile"><b>Signed in as</b><span>{{ user.username }} — {% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}Superuser{% endfor %}</span></div>
 </div>
 {% endblock %}

@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% block title %}403 Forbidden · Smart Internship Management System{% endblock %}
 {% block content %}
-<div class="card" style="text-align:center;padding:44px 26px;border-color:#f5c2bd">
-  <div style="font-size:56px;font-weight:800;color:#a12622;line-height:1">403</div>
-  <h1 style="color:#a12622;margin-top:10px">Access Denied</h1>
-  <p class="sub" style="margin:8px 0 22px">Your account <b>{{ request.user.username }}</b>
+<div class="card" style="text-align:center;padding:40px 26px;border-top:4px solid #b5402b">
+  <div style="font-family:'Iowan Old Style',Charter,Georgia,serif;font-size:60px;font-weight:700;color:#8c2f1e;line-height:1">403</div>
+  <h1 style="margin-top:8px">Access denied</h1>
+  <p class="sub" style="margin:8px 0 22px"><b>{{ request.user.username }}</b>
     ({% for g in request.user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}no role{% endfor %})
-    does not have permission to open <code>{{ request.path }}</code>.<br>This page is restricted to the <b>Lecturer</b> group.</p>
-  <a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a>
+    cannot open <code>{{ request.path }}</code>. Only the Lecturer group can see this page.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Back to dashboard</a>
 </div>
 {% endblock %}
