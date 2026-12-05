@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Register · Smart Internship Management System{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:30px auto">
+  <h1>Create a student account</h1>
+  <p class="sub">New accounts join the Student group. Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{{ form.username.errors }}</p>
+    <div class="two">
+      <p><label for="{{ form.first_name.id_for_label }}">First name</label>{{ form.first_name }}{{ form.first_name.errors }}</p>
+      <p><label for="{{ form.last_name.id_for_label }}">Last name</label>{{ form.last_name }}{{ form.last_name.errors }}</p>
+    </div>
+    <p><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{{ form.email.errors }}</p>
+    <div class="two">
+      <p><label for="{{ form.student_id.id_for_label }}">Student ID</label>{{ form.student_id }}{{ form.student_id.errors }}</p>
+      <p><label for="{{ form.faculty.id_for_label }}">Faculty</label>{{ form.faculty }}{{ form.faculty.errors }}</p>
+    </div>
+    <div class="two">
+      <p><label for="{{ form.password1.id_for_label }}">Password</label>{{ form.password1 }}{{ form.password1.errors }}</p>
+      <p><label for="{{ form.password2.id_for_label }}">Confirm password</label>{{ form.password2 }}{{ form.password2.errors }}</p>
+    </div>
+    <button class="btn" type="submit" style="width:100%">Register</button>
+  </form>
+</div>
+{% endblock %}

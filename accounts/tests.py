@@ -48,3 +48,44 @@ class AuthAndRBACTests(TestCase):
         for user in (self.lecturer, self.admin):
             self.client.force_login(user)
             self.assertEqual(self.client.get(reverse('lecturer_dashboard')).status_code, 200)
+
+
+class ProfileTests(TestCase):  # Challenge A
+    def setUp(self):
+        Group.objects.get_or_create(name='Student')
+        self.user = CustomUser.objects.create_user('amy', email='amy@example.com', password='pass12345',
+                                                   student_id='6700000002', faculty='Engineering')
+        self.user.groups.add(Group.objects.get(name='Student'))
+
+    def test_guest_is_redirected_to_login(self):
+        r = self.client.get(reverse('profile'))
+        self.assertRedirects(r, f"{reverse('login')}?next={reverse('profile')}")
+
+    def test_profile_shows_user_fields_and_role(self):
+        self.client.force_login(self.user)
+        r = self.client.get(reverse('profile'))
+        for text in ('amy', 'amy@example.com', '6700000002', 'Engineering', 'Student'):
+            self.assertContains(r, text)
+
+
+class RegisterTests(TestCase):  # Challenge B
+    def test_register_creates_student_and_logs_in(self):
+        r = self.client.post(reverse('register'), {
+            'username': 'newbie', 'first_name': 'New', 'last_name': 'Student', 'email': 'new@example.com',
+            'student_id': '6700000003', 'faculty': 'Business', 'password1': 'Str0ng-pass-99', 'password2': 'Str0ng-pass-99',
+        })
+        self.assertRedirects(r, reverse('dashboard'))
+        user = CustomUser.objects.get(username='newbie')
+        self.assertEqual((user.student_id, user.faculty), ('6700000003', 'Business'))
+        self.assertTrue(user.groups.filter(name='Student').exists())
+        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+        self.client.logout()
+        self.assertTrue(self.client.login(username='newbie', password='Str0ng-pass-99'))
+
+    def test_student_id_is_required(self):
+        r = self.client.post(reverse('register'), {
+            'username': 'x', 'first_name': 'X', 'last_name': 'Y', 'email': 'x@example.com',
+            'student_id': '', 'faculty': 'Business', 'password1': 'Str0ng-pass-99', 'password2': 'Str0ng-pass-99',
+        })
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(CustomUser.objects.filter(username='x').exists())

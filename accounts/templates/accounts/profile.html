@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}My Profile · Smart Internship Management System{% endblock %}
+{% block content %}
+<h1>My Profile</h1>
+<p class="sub">Only you can see this page. Guests are sent to the login page.</p>
+<div class="card">
+  <table class="info">
+    <tr><th>Username</th><td>{{ user.username }}</td></tr>
+    <tr><th>Full name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+    <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+    <tr><th>Student ID</th><td>{{ user.student_id|default:"-" }}</td></tr>
+    <tr><th>Faculty</th><td>{{ user.faculty|default:"-" }}</td></tr>
+    <tr><th>Role</th><td>{% if role %}<span class="badge {{ role|lower }}">{{ role }}</span>{% else %}<span class="badge none">No role assigned</span>{% endif %}</td></tr>
+    <tr><th>Member since</th><td>{{ user.date_joined|date:"d M Y" }}</td></tr>
+  </table>
+</div>
+{% endblock %}

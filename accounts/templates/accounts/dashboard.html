@@ -2,17 +2,63 @@
 {% block title %}Dashboard · Smart Internship Management System{% endblock %}
 {% block content %}
 <h1>Dashboard</h1>
-<p class="sub">You are logged in. Only logged-in users can open this page (<code>@login_required</code>).</p>
+<p class="sub">Hello {{ user.get_full_name|default:user.username }}. You are logged in as
+  {% if role %}<span class="badge {{ role|lower }}">{{ role }}</span>{% else %}<span class="badge none">no role yet</span>{% endif %}.</p>
+
+{% if role == 'Student' %}
 <div class="card">
-  <h2>My Account</h2>
-  <table class="info">
-    <tr><th>Username</th><td>{{ user.username }}</td></tr>
-    <tr><th>Full name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
-    <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
-    <tr><th>Student ID</th><td>{{ user.student_id|default:"-" }}</td></tr>
-    <tr><th>Faculty</th><td>{{ user.faculty|default:"-" }}</td></tr>
-    <tr><th>Role (Group)</th><td>{% for g in user.groups.all %}<span class="badge {{ g.name|lower }}">{{ g.name }}</span> {% empty %}{% if user.is_superuser %}<span class="badge admin">Superuser</span>{% else %}<span class="badge none">No role assigned</span>{% endif %}{% endfor %}</td></tr>
-    <tr><th>Last login</th><td>{{ user.last_login|date:"d M Y, H:i" }}</td></tr>
+  <div class="row"><h2>My Requests</h2><a class="btn sm" href="{% url 'request_create' %}">New request</a></div>
+  {% if my_requests %}
+  <table class="list">
+    <tr><th>Company</th><th>Position</th><th>Sent</th><th>Status</th><th>Reviewed by</th></tr>
+    {% for r in my_requests %}
+    <tr><td>{{ r.company_name }}</td><td>{{ r.position }}</td><td>{{ r.created_at|date:"d M Y" }}</td>
+        <td><span class="st {{ r.status }}">{{ r.get_status_display }}</span></td><td>{{ r.reviewed_by.username|default:"-" }}</td></tr>
+    {% endfor %}
   </table>
+  {% else %}<p class="empty">You have not sent any internship request yet.</p>{% endif %}
 </div>
+
+{% elif role == 'Lecturer' %}
+<div class="card">
+  <div class="row"><h2>Review Queue</h2><a class="btn sm" href="{% url 'lecturer_dashboard' %}">Open queue</a></div>
+  {% if review_queue %}
+  <table class="list">
+    <tr><th>Student</th><th>Company</th><th>Position</th><th>Sent</th></tr>
+    {% for r in review_queue %}
+    <tr><td>{{ r.student.get_full_name|default:r.student.username }} <span style="color:#7a7266">({{ r.student.student_id|default:"-" }})</span></td>
+        <td>{{ r.company_name }}</td><td>{{ r.position }}</td><td>{{ r.created_at|date:"d M Y" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="empty">No requests are waiting for review.</p>{% endif %}
+</div>
+
+{% elif role == 'Admin' %}
+<div class="stats">
+  <div class="stat"><b>{{ total_users }}</b><span>All users</span></div>
+  <div class="stat"><b>{{ role_counts.Student }}</b><span>Students</span></div>
+  <div class="stat"><b>{{ role_counts.Lecturer }}</b><span>Lecturers</span></div>
+  <div class="stat"><b>{{ role_counts.Admin }}</b><span>Admins</span></div>
+</div>
+<div class="card">
+  <h2>User Controls</h2>
+  <p class="links">
+    <a href="/admin/accounts/customuser/">Manage users</a>
+    <a href="/admin/accounts/customuser/add/">Add a user</a>
+    <a href="/admin/auth/group/">Roles (groups)</a>
+    <a href="/admin/internships/internshiprequest/">All internship requests</a>
+  </p>
+  <table class="list">
+    <tr><th>Newest users</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+    {% for u in recent_users %}
+    <tr><td>{{ u.username }}</td><td>{{ u.email|default:"-" }}</td>
+        <td>{% for g in u.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td><td>{{ u.date_joined|date:"d M Y" }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="empty" style="margin-top:12px">Requests: {{ status_counts.PENDING|default:0 }} pending · {{ status_counts.APPROVED|default:0 }} approved · {{ status_counts.REJECTED|default:0 }} rejected</p>
+</div>
+
+{% else %}
+<div class="card"><p class="empty">Your account has no role yet. Ask an admin to add you to a group.</p></div>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}New Internship Request · Smart Internship Management System{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:30px auto">
+  <h1>New internship request</h1>
+  <p class="sub">A lecturer from your faculty will approve or reject it.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <p><label for="{{ form.company_name.id_for_label }}">Company name</label>{{ form.company_name }}{{ form.company_name.errors }}</p>
+    <p><label for="{{ form.position.id_for_label }}">Position</label>{{ form.position }}{{ form.position.errors }}</p>
+    <button class="btn" type="submit">Send request</button>
+    <a href="{% url 'dashboard' %}" style="margin-left:12px;font-size:14px">Cancel</a>
+  </form>
+</div>
+{% endblock %}

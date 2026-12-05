@@ -2,10 +2,34 @@
 {% block title %}Lecturer Dashboard · Smart Internship Management System{% endblock %}
 {% block content %}
 <h1>Lecturer Dashboard</h1>
-<p class="sub">Only the Lecturer group (and superusers) can open this page.</p>
-<div class="grid">
-  <div class="tile"><b>Review Queue</b><span>Student requests waiting for a decision.</span></div>
-  <div class="tile"><b>Approve / Reject</b><span>Give a decision on each request.</span></div>
-  <div class="tile"><b>Signed in as</b><span>{{ user.username }} — {% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}Superuser{% endfor %}</span></div>
+<p class="sub">Only the Lecturer group (and superusers) can open this page.{% if user.faculty and user_role == 'Lecturer' %} Showing students from <b>{{ user.faculty }}</b>.{% endif %}</p>
+<div class="card">
+  <h2>Review Queue</h2>
+  {% if queue %}
+  <table class="list">
+    <tr><th>Student</th><th>Company</th><th>Position</th><th>Sent</th><th></th></tr>
+    {% for r in queue %}
+    <tr><td>{{ r.student.get_full_name|default:r.student.username }}<br><span style="color:#7a7266;font-size:12px">{{ r.student.student_id|default:"-" }}</span></td>
+        <td>{{ r.company_name }}</td><td>{{ r.position }}</td><td>{{ r.created_at|date:"d M Y" }}</td>
+        <td style="white-space:nowrap;text-align:right">
+          <form method="post" action="{% url 'request_review' r.pk %}" style="display:inline">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="btn sm ok" name="decision" value="approve">Approve</button>
+            <button class="btn sm no" name="decision" value="reject">Reject</button>
+          </form></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="empty">No requests are waiting for review.</p>{% endif %}
 </div>
+{% if reviewed %}
+<div class="card">
+  <h2>Reviewed by me</h2>
+  <table class="list">
+    <tr><th>Student</th><th>Company</th><th>Position</th><th>Decision</th></tr>
+    {% for r in reviewed %}
+    <tr><td>{{ r.student.username }}</td><td>{{ r.company_name }}</td><td>{{ r.position }}</td><td><span class="st {{ r.status }}">{{ r.get_status_display }}</span></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
 {% endblock %}

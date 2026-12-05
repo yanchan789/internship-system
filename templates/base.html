@@ -43,6 +43,23 @@
     .auth { max-width: 390px; margin: 50px auto; }
     .footer { text-align: center; color: var(--muted); font-size: 12px; margin: 34px 0; }
     code { font-size: 13px; background: #efe8da; padding: 1px 4px; border-radius: 3px; }
+    table.list { border-collapse: collapse; width: 100%; font-size: 14px; }
+    table.list th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 2px solid var(--line); }
+    table.list td { padding: 9px 8px; border-bottom: 1px dashed var(--line); vertical-align: middle; }
+    .st { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 3px; }
+    .st.PENDING { background: #f3e3bf; color: #7d5a12; } .st.APPROVED { background: #e4e8d0; color: #4f5b24; } .st.REJECTED { background: #f2d6cb; color: #8c3418; }
+    .btn.sm { padding: 5px 11px; font-size: 13px; }
+    .btn.ok { background: #6b7a2e; } .btn.no { background: transparent; color: #8c3418; border: 1px solid #c98f78; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .row h2 { margin: 0; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat { border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; background: #fbf8f1; }
+    .stat b { display: block; font-family: "Iowan Old Style", Charter, Georgia, serif; font-size: 26px; line-height: 1.1; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .empty { color: var(--muted); font-size: 14px; margin: 4px 0; }
+    .errorlist { list-style: none; padding: 0; margin: 4px 0 0; color: #8c2f1e; font-size: 13px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .links a { display: inline-block; margin: 0 14px 6px 0; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -50,7 +67,8 @@
     <a class="brand" href="/">Smart Internship<small>DTI412 Lab 05</small></a>
     {% if user.is_authenticated %}
       <a class="link" href="{% url 'dashboard' %}">Dashboard</a>
-      <a class="link" href="{% url 'lecturer_dashboard' %}">Lecturer</a>
+      <a class="link" href="{% url 'profile' %}">Profile</a>
+      {% if user_role == 'Lecturer' or user_role == 'Admin' %}<a class="link" href="{% url 'lecturer_dashboard' %}">Review queue</a>{% endif %}
       {% if user.is_staff %}<a class="link" href="/admin/">Admin</a>{% endif %}
       <span class="who">{{ user.username }}
         {% for g in user.groups.all %}<span class="badge {{ g.name|lower }}">{{ g.name }}</span>{% empty %}{% if user.is_superuser %}<span class="badge admin">Superuser</span>{% endif %}{% endfor %}
@@ -58,6 +76,7 @@
       <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn ghost" type="submit">Log out</button></form>
     {% else %}
       <a class="link" href="{% url 'login' %}">Log in</a>
+      <a class="link" href="{% url 'register' %}">Register</a>
     {% endif %}
   </nav>
   <main>
