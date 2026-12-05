@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Internship Management System{% endblock %}</title>
+  <style>
+    :root { --navy: #1b3a5c; --teal: #0f8b8d; --bg: #f4f6f9; --card: #fff; --line: #dde2e8; --text: #1f2933; --muted: #64707d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--teal); text-decoration: none; }
+    .nav { background: var(--navy); color: #fff; display: flex; align-items: center; gap: 22px; padding: 0 32px; height: 60px; }
+    .brand { font-weight: 700; font-size: 17px; color: #fff; margin-right: auto; }
+    .brand small { display: block; font-weight: 400; font-size: 11px; opacity: .75; letter-spacing: .3px; }
+    .nav a.link { color: #d7e3ef; font-size: 14px; }
+    .nav a.link:hover { color: #fff; }
+    .who { font-size: 13px; color: #d7e3ef; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #e3f4f4; color: #0b6b6d; }
+    .badge.lecturer { background: #fff1d6; color: #8a5a00; } .badge.admin { background: #fde2e1; color: #a12622; } .badge.none { background: #eceff3; color: #56616d; }
+    .nav .badge { margin-left: 6px; }
+    .btn { display: inline-block; border: 0; border-radius: 6px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--teal); color: #fff; }
+    .btn.ghost { background: transparent; border: 1px solid #6f8aa6; color: #fff; padding: 6px 12px; font-size: 13px; }
+    main { max-width: 960px; margin: 32px auto; padding: 0 24px; }
+    .msg { padding: 11px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 14px; border: 1px solid; }
+    .msg.success { background: #e7f6ec; border-color: #b7e2c4; color: #1d6b38; }
+    .msg.error { background: #fdecea; border-color: #f5c2bd; color: #a12622; }
+    .msg.info { background: #e8f1fb; border-color: #bcd5f0; color: #1d4f85; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px 26px; margin-bottom: 20px; }
+    h1 { font-size: 24px; margin: 0 0 4px; color: var(--navy); }
+    h2 { font-size: 17px; margin: 0 0 14px; color: var(--navy); }
+    .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+    table.info { border-collapse: collapse; width: 100%; font-size: 14px; }
+    table.info th { text-align: left; width: 32%; color: var(--muted); font-weight: 500; padding: 9px 0; border-bottom: 1px solid #eef1f4; }
+    table.info td { padding: 9px 0; border-bottom: 1px solid #eef1f4; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .tile { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: #fbfcfd; }
+    .tile b { display: block; margin-bottom: 4px; color: var(--navy); }
+    .tile span { font-size: 13px; color: var(--muted); }
+    form p { margin: 0 0 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    input[type=text], input[type=password], input[type=email], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #c6ced8; border-radius: 6px; font-size: 14px; font-family: inherit; }
+    .auth { max-width: 400px; margin: 56px auto; }
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin: 36px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/">Smart Internship Management System<small>DTI412 · Lab 05 · Authentication &amp; RBAC</small></a>
+    {% if user.is_authenticated %}
+      <a class="link" href="{% url 'dashboard' %}">Dashboard</a>
+      <a class="link" href="{% url 'lecturer_dashboard' %}">Lecturer</a>
+      {% if user.is_staff %}<a class="link" href="/admin/">Admin</a>{% endif %}
+      <span class="who">{{ user.username }}
+        {% for g in user.groups.all %}<span class="badge {{ g.name|lower }}">{{ g.name }}</span>{% empty %}{% if user.is_superuser %}<span class="badge admin">Superuser</span>{% endif %}{% endfor %}
+      </span>
+      <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn ghost" type="submit">Log out</button></form>
+    {% else %}
+      <a class="link" href="{% url 'login' %}">Log in</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <p class="footer">Smart Internship Management System · DTI412 Special Topic in Application Development</p>
+</body>
+</html>

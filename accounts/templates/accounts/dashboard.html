@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Smart Internship Management System{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="sub">You are signed in with a Django session. This page is protected by <code>@login_required</code>.</p>
+<div class="card">
+  <h2>My Account</h2>
+  <table class="info">
+    <tr><th>Username</th><td>{{ user.username }}</td></tr>
+    <tr><th>Full name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+    <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+    <tr><th>Student ID</th><td>{{ user.student_id|default:"-" }}</td></tr>
+    <tr><th>Faculty</th><td>{{ user.faculty|default:"-" }}</td></tr>
+    <tr><th>Role (Group)</th><td>{% for g in user.groups.all %}<span class="badge {{ g.name|lower }}">{{ g.name }}</span> {% empty %}{% if user.is_superuser %}<span class="badge admin">Superuser</span>{% else %}<span class="badge none">No role assigned</span>{% endif %}{% endfor %}</td></tr>
+    <tr><th>Last login</th><td>{{ user.last_login|date:"d M Y, H:i" }}</td></tr>
+  </table>
+</div>
+{% endblock %}

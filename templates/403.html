@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}403 Forbidden · Smart Internship Management System{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;padding:44px 26px;border-color:#f5c2bd">
+  <div style="font-size:56px;font-weight:800;color:#a12622;line-height:1">403</div>
+  <h1 style="color:#a12622;margin-top:10px">Access Denied</h1>
+  <p class="sub" style="margin:8px 0 22px">Your account <b>{{ request.user.username }}</b>
+    ({% for g in request.user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}no role{% endfor %})
+    does not have permission to open <code>{{ request.path }}</code>.<br>This page is restricted to the <b>Lecturer</b> group.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a>
+</div>
+{% endblock %}
