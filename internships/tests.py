@@ -83,3 +83,9 @@ class InternshipFlowTests(TestCase):  # Challenges C and D
         self.client.force_login(self.admin)
         r = self.client.get('/admin/internships/internshiprequest/')
         self.assertContains(r, 'Agoda')
+
+    def test_request_form_page_renders_for_student(self):
+        self.client.force_login(self.student)
+        r = self.client.get(reverse('request_create'))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'New internship request')
