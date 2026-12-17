@@ -43,6 +43,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # 3rd Party Packages
+    'rest_framework',
+
+    # Local Applications
     'accounts',  # Register Accounts App
     'internships',
 ]
@@ -137,3 +142,11 @@ AUTH_USER_MODEL = 'accounts.CustomUser'  # Point to Custom User Model
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
+
+# Django REST Framework. The API needs a logged-in user because every new
+# request is saved with student=request.user.
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+}
