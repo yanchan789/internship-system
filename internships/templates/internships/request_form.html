@@ -8,6 +8,8 @@
     {% csrf_token %}
     <p><label for="{{ form.company_name.id_for_label }}">Company name</label>{{ form.company_name }}{{ form.company_name.errors }}</p>
     <p><label for="{{ form.position.id_for_label }}">Position</label>{{ form.position }}{{ form.position.errors }}</p>
+    <p><label for="{{ form.start_date.id_for_label }}">Start date</label>{{ form.start_date }}{{ form.start_date.errors }}</p>
+    <p><label for="{{ form.end_date.id_for_label }}">End date</label>{{ form.end_date }}{{ form.end_date.errors }}</p>
     <button class="btn" type="submit">Send request</button>
     <a href="{% url 'dashboard' %}" style="margin-left:12px;font-size:14px">Cancel</a>
   </form>

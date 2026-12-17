@@ -41,7 +41,7 @@ def dashboard(request):
     role = get_role(request.user)
     context = {'user': request.user, 'role': role}
     if role == 'Student':
-        context['my_requests'] = request.user.internship_requests.select_related('reviewed_by')
+        context['my_requests'] = request.user.internships.select_related('reviewed_by')
     elif role == 'Lecturer':
         context['review_queue'] = (InternshipRequest.objects.pending().reviewable_by(request.user)
                                    .select_related('student'))

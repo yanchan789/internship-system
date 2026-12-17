@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
@@ -5,6 +7,8 @@ from django.urls import reverse
 from accounts.models import CustomUser
 
 from .models import InternshipRequest
+
+DATES = {'start_date': date(2027, 6, 1), 'end_date': date(2027, 8, 31)}
 
 
 class InternshipFlowTests(TestCase):  # Challenges C and D
@@ -20,7 +24,7 @@ class InternshipFlowTests(TestCase):  # Challenges C and D
         cls.admin = CustomUser.objects.create_superuser('root', 'root@example.com', 'pass12345')
 
     def make_request(self):
-        return InternshipRequest.objects.create(student=self.student, company_name='Agoda', position='QA Intern')
+        return InternshipRequest.objects.create(student=self.student, company_name='Agoda', position='QA Intern', **DATES)
 
     # Challenge C: dashboard widgets per role
     def test_dashboard_widget_per_role(self):
@@ -35,7 +39,8 @@ class InternshipFlowTests(TestCase):  # Challenges C and D
     # Challenge D: students create requests
     def test_student_creates_request(self):
         self.client.force_login(self.student)
-        r = self.client.post(reverse('request_create'), {'company_name': 'SCB TechX', 'position': 'Backend Intern'})
+        r = self.client.post(reverse('request_create'), {'company_name': 'SCB TechX', 'position': 'Backend Intern',
+                                                           'start_date': '2027-06-01', 'end_date': '2027-08-31'})
         self.assertRedirects(r, reverse('dashboard'))
         item = InternshipRequest.objects.get()
         self.assertEqual((item.student, item.status), (self.student, 'PENDING'))
