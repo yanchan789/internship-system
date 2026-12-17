@@ -186,6 +186,16 @@ class InternshipAPITests(APITestCase):  # Lab 06
         r = self.client.post(self.LIST, self.PAYLOAD, format='json')
         self.assertEqual(r.json()['student'], {'username': 'stu', 'email': 'stu@example.com', 'role': 'Student'})
 
+    # Challenge B: ?status= filter
+    def test_filter_by_status(self):
+        self.make()
+        self.make(status='APPROVED')
+        r = self.client.get(self.LIST, {'status': 'APPROVED'})
+        self.assertEqual([i['status'] for i in r.json()], ['APPROVED'])
+        self.assertEqual(len(self.client.get(self.LIST, {'status': 'approved'}).json()), 1)
+        self.assertEqual(len(self.client.get(self.LIST, {'status': 'REJECTED'}).json()), 0)
+        self.assertEqual(len(self.client.get(self.LIST).json()), 2)
+
     # Part 3: the hand-written APIView gives the same answers
     def test_apiview_get_and_post(self):
         factory, view = APIRequestFactory(), InternshipRequestListAPIView.as_view()

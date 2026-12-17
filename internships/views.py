@@ -21,7 +21,12 @@ class InternshipRequestListCreateView(generics.ListCreateAPIView):
     serializer_class = InternshipRequestSerializer
 
     def get_queryset(self):
-        return super().get_queryset().visible_to(self.request.user).select_related('student')
+        queryset = super().get_queryset().visible_to(self.request.user).select_related('student')
+        # Challenge B: /api/v1/internships/?status=APPROVED
+        status = self.request.query_params.get('status')
+        if status:
+            queryset = queryset.filter(status=status.upper())
+        return queryset
 
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
