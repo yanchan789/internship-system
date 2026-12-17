@@ -196,6 +196,17 @@ class InternshipAPITests(APITestCase):  # Lab 06
         self.assertEqual(len(self.client.get(self.LIST, {'status': 'REJECTED'}).json()), 0)
         self.assertEqual(len(self.client.get(self.LIST).json()), 2)
 
+    # Challenge C: start_date must be before end_date
+    def test_dates_are_validated(self):
+        for end in ('2027-06-01', '2027-05-01'):  # same day, and earlier
+            r = self.client.post(self.LIST, {**self.PAYLOAD, 'end_date': end}, format='json')
+            self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertIn('end_date', r.json())
+        self.assertFalse(InternshipRequest.objects.exists())
+        item = self.make()
+        r = self.client.patch(self.detail(item), {'start_date': '2027-09-15'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+
     # Part 3: the hand-written APIView gives the same answers
     def test_apiview_get_and_post(self):
         factory, view = APIRequestFactory(), InternshipRequestListAPIView.as_view()
