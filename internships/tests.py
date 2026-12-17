@@ -3,10 +3,13 @@ from datetime import date
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APIRequestFactory, APITestCase, force_authenticate
 
 from accounts.models import CustomUser
 
 from .models import InternshipRequest
+from .views_apiview import InternshipRequestListAPIView
 
 DATES = {'start_date': date(2027, 6, 1), 'end_date': date(2027, 8, 31)}
 
@@ -94,3 +97,100 @@ class InternshipFlowTests(TestCase):  # Challenges C and D
         r = self.client.get(reverse('request_create'))
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'New internship request')
+
+
+class InternshipAPITests(APITestCase):  # Lab 06
+    LIST = '/api/v1/internships/'
+    PAYLOAD = {'company_name': 'Agoda', 'position': 'Backend Intern',
+               'start_date': '2027-06-01', 'end_date': '2027-08-31'}
+
+    @classmethod
+    def setUpTestData(cls):
+        g = {n: Group.objects.get_or_create(name=n)[0] for n in ('Student', 'Lecturer', 'Admin')}
+        cls.student = CustomUser.objects.create_user('stu', password='pass12345', email='stu@example.com', faculty='DTI')
+        cls.student.groups.add(g['Student'])
+        cls.other = CustomUser.objects.create_user('stu2', password='pass12345', faculty='DTI')
+        cls.other.groups.add(g['Student'])
+        cls.lecturer = CustomUser.objects.create_user('lec', password='pass12345', faculty='DTI')
+        cls.lecturer.groups.add(g['Lecturer'])
+
+    def setUp(self):
+        self.client.force_authenticate(self.student)
+
+    def make(self, student=None, **kw):
+        return InternshipRequest.objects.create(student=student or self.student, company_name='Agoda',
+                                                position='QA Intern', **{**DATES, **kw})
+
+    def detail(self, item):
+        return f'{self.LIST}{item.pk}/'
+
+    def test_guest_is_refused(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(self.LIST).status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_list_is_empty_at_first(self):
+        r = self.client.get(self.LIST)
+        self.assertEqual((r.status_code, r.json()), (status.HTTP_200_OK, []))
+
+    def test_post_creates_request_for_logged_in_user(self):
+        r = self.client.post(self.LIST, self.PAYLOAD, format='json')
+        self.assertEqual(r.status_code, status.HTTP_201_CREATED)
+        item = InternshipRequest.objects.get()
+        self.assertEqual((item.student, item.status), (self.student, 'PENDING'))
+        self.assertEqual(r.json()['student_username'], 'stu')
+
+    def test_post_cannot_set_status_or_student(self):
+        r = self.client.post(self.LIST, {**self.PAYLOAD, 'status': 'APPROVED', 'student': self.other.pk}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_201_CREATED)
+        item = InternshipRequest.objects.get()
+        self.assertEqual((item.student, item.status), (self.student, 'PENDING'))
+
+    def test_post_missing_fields_gives_400(self):
+        r = self.client.post(self.LIST, {'company_name': 'Agoda'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('position', r.json())
+
+    def test_get_detail_and_404(self):
+        item = self.make()
+        self.assertEqual(self.client.get(self.detail(item)).json()['company_name'], 'Agoda')
+        self.assertEqual(self.client.get(f'{self.LIST}999/').status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_put_and_patch_update(self):
+        item = self.make()
+        r = self.client.put(self.detail(item), {**self.PAYLOAD, 'company_name': 'LINE MAN Wongnai'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        r = self.client.patch(self.detail(item), {'position': 'Data Intern'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        item.refresh_from_db()
+        self.assertEqual((item.company_name, item.position), ('LINE MAN Wongnai', 'Data Intern'))
+
+    def test_delete_gives_204(self):
+        item = self.make()
+        self.assertEqual(self.client.delete(self.detail(item)).status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(InternshipRequest.objects.exists())
+
+    def test_student_only_sees_own_requests(self):
+        self.make()
+        theirs = self.make(student=self.other)
+        self.assertEqual(len(self.client.get(self.LIST).json()), 1)
+        self.assertEqual(self.client.get(self.detail(theirs)).status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_lecturer_can_read_but_not_change(self):
+        item = self.make()
+        self.client.force_authenticate(self.lecturer)
+        self.assertEqual(self.client.get(self.detail(item)).status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.delete(self.detail(item)).status_code, status.HTTP_403_FORBIDDEN)
+
+    # Part 3: the hand-written APIView gives the same answers
+    def test_apiview_get_and_post(self):
+        factory, view = APIRequestFactory(), InternshipRequestListAPIView.as_view()
+        req = factory.post('/x/', self.PAYLOAD, format='json')
+        force_authenticate(req, self.student)
+        self.assertEqual(view(req).status_code, status.HTTP_201_CREATED)
+        req = factory.post('/x/', {}, format='json')
+        force_authenticate(req, self.student)
+        self.assertEqual(view(req).status_code, status.HTTP_400_BAD_REQUEST)
+        req = factory.get('/x/')
+        force_authenticate(req, self.student)
+        r = view(req)
+        self.assertEqual((r.status_code, len(r.data)), (status.HTTP_200_OK, 1))

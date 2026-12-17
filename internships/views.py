@@ -3,11 +3,41 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from rest_framework import generics, permissions
 
 from accounts.roles import role_required
 
 from .forms import InternshipRequestForm
 from .models import InternshipRequest
+from .permissions import IsOwnerOrAdminOrReadOnly
+from .serializers import InternshipRequestSerializer
+
+
+# ---- Lab 06: REST API (DRF Generic Views) ----
+
+# GET list of requests & POST new request
+class InternshipRequestListCreateView(generics.ListCreateAPIView):
+    queryset = InternshipRequest.objects.all()
+    serializer_class = InternshipRequestSerializer
+
+    def get_queryset(self):
+        return super().get_queryset().visible_to(self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(student=self.request.user)
+
+
+# GET detail, PUT full update, PATCH partial update, DELETE item
+class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = InternshipRequest.objects.all()
+    serializer_class = InternshipRequestSerializer
+    permission_classes = [permissions.IsAuthenticated, IsOwnerOrAdminOrReadOnly]
+
+    def get_queryset(self):
+        return super().get_queryset().visible_to(self.request.user)
+
+
+# ---- Lab 05: HTML pages ----
 
 
 @role_required('Student')
