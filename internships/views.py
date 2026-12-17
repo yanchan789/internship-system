@@ -21,7 +21,7 @@ class InternshipRequestListCreateView(generics.ListCreateAPIView):
     serializer_class = InternshipRequestSerializer
 
     def get_queryset(self):
-        return super().get_queryset().visible_to(self.request.user)
+        return super().get_queryset().visible_to(self.request.user).select_related('student')
 
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
@@ -34,7 +34,7 @@ class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [permissions.IsAuthenticated, IsOwnerOrAdminOrReadOnly]
 
     def get_queryset(self):
-        return super().get_queryset().visible_to(self.request.user)
+        return super().get_queryset().visible_to(self.request.user).select_related('student')
 
 
 # ---- Lab 05: HTML pages ----

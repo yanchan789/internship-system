@@ -181,6 +181,11 @@ class InternshipAPITests(APITestCase):  # Lab 06
         self.assertEqual(self.client.get(self.detail(item)).status_code, status.HTTP_200_OK)
         self.assertEqual(self.client.delete(self.detail(item)).status_code, status.HTTP_403_FORBIDDEN)
 
+    # Challenge A: nested student instead of the raw id
+    def test_student_is_nested(self):
+        r = self.client.post(self.LIST, self.PAYLOAD, format='json')
+        self.assertEqual(r.json()['student'], {'username': 'stu', 'email': 'stu@example.com', 'role': 'Student'})
+
     # Part 3: the hand-written APIView gives the same answers
     def test_apiview_get_and_post(self):
         factory, view = APIRequestFactory(), InternshipRequestListAPIView.as_view()
